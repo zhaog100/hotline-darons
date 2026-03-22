@@ -50,3 +50,10 @@ Ce projet est pensé par et pour la communauté des développeurs qui font le su
 - Python 3.11
 - `python-telegram-bot` (v20+)
 - `google-genai` (Official Google AI SDK)
+## ⚖️ Licence & Commercialisation
+Ce projet est sous **PolyForm Noncommercial License 1.0.0**.
+- ✅ **Ce que vous pouvez faire :** L'installer pour vos propres parents, le modifier, l'améliorer, proposer des PR (et gagner des Bounties).
+- ❌ **Ce que vous ne pouvez pas faire :** Le vendre à des clients, l'héberger en mode SaaS payant, ou l'intégrer dans un produit commercial.
+
+Pour toute utilisation commerciale (ex: intégrer ce bot dans l'offre d'assistance d'un FAI ou d'une mutuelle), **une licence commerciale est requise**. Contactez l'auteur pour en discuter.
+
