@@ -1,0 +1,14 @@
+version: '3.8'
+
+services:
+  bot:
+    build: .
+    container_name: hotline-darons
+    restart: always
+    environment:
+      - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN}
+      - GEMINI_API_KEY=${GEMINI_API_KEY}
+      - ALLOWED_USER_IDS=${ALLOWED_USER_IDS}
+    volumes:
+      - ./bot.py:/app/bot.py
+    # Pas besoin de volumes de données (Zero-Retention Architecture)

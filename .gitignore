@@ -1,0 +1,16 @@
+# Securité
+.env
+
+# Environnement virtuel
+venv/
+env/
+.venv/
+
+# Logs
+*.log
+bot.log
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
