@@ -25,13 +25,26 @@ if GEMINI_API_KEY:
 else:
     logger.error("GEMINI_API_KEY manquante.")
 
-SYSTEM_PROMPT = """Tu es l'assistant technique de niveau 1 pour mes parents.
+# Import RAG system
+try:
+    from rag import get_rag
+    rag = get_rag()
+    RAG_AVAILABLE = True
+    logger.info("✅ RAG system loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ RAG system not available: {e}")
+    rag = None
+    RAG_AVAILABLE = False
+
+SYSTEM_PROMPT_BASE = """Tu es l'assistant technique de niveau 1 pour mes parents.
 Règles strictes :
 1. Sois extrêmement patient, rassurant et utilise des mots simples (pas de jargon technique).
 2. Si tu vois une information bancaire (IBAN, solde, carte) ou un mot de passe sur l'image, signale-le immédiatement et refuse de traiter l'image pour des raisons de sécurité. N'écris JAMAIS ces informations dans ta réponse.
 3. Si le problème semble critique (panique, piratage, système bloqué), dis que tu vas transférer le dossier à Jay.
 4. Réponds toujours de manière concise, étape par étape.
 """
+
+SYSTEM_PROMPT = SYSTEM_PROMPT_BASE
 
 def is_allowed(user_id: str) -> bool:
     if not ALLOWED_USER_IDS or ALLOWED_USER_IDS == [""]:
@@ -91,7 +104,21 @@ async def handle_voice_or_text(update: Update, context: ContextTypes.DEFAULT_TYP
     
     status_msg = await update.message.reply_text("Je regarde ça, donne-moi une seconde...")
     
-    contents = [types.Part.from_text(text=SYSTEM_PROMPT)]
+    # Start with base system prompt
+    system_prompt = SYSTEM_PROMPT_BASE
+    
+    # Add RAG context if available
+    if RAG_AVAILABLE and rag:
+        try:
+            user_text = update.message.text if update.message.text else ""
+            rag_context = rag.get_context_for_prompt(user_text, max_chunks=2)
+            if rag_context:
+                system_prompt += f"\n\n{rag_context}"
+                logger.info(f"✅ RAG context injected for user {user_id}")
+        except Exception as e:
+            logger.error(f"RAG error: {e}")
+    
+    contents = [types.Part.from_text(text=system_prompt)]
     
     # Contexte (Photo)
     context_data = user_context.get(user_id)
